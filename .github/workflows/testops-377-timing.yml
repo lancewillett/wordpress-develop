@@ -1,0 +1,45 @@
+name: TESTOPS-377 timing (serial)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prepare-gutenberg:
+    name: Prepare Gutenberg build
+    uses: ./.github/workflows/reusable-prepare-gutenberg.yml
+    permissions:
+      contents: read
+
+  serial-single-site:
+    name: Serial, single-site
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: false
+      phpunit-config: phpunit.xml.dist
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
+
+  serial-multisite:
+    name: Serial, multisite
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: true
+      phpunit-config: tests/phpunit/multisite.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
