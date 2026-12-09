@@ -1,0 +1,77 @@
+name: TESTOPS-377 timing (two-worker split)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prepare-gutenberg:
+    name: Prepare Gutenberg build
+    uses: ./.github/workflows/reusable-prepare-gutenberg.yml
+    permissions:
+      contents: read
+
+  split-single-1:
+    name: Split, single-site, worker 1
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: false
+      phpunit-config: phpunit-split-ss-1.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
+
+  split-single-2:
+    name: Split, single-site, worker 2
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: false
+      phpunit-config: phpunit-split-ss-2.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
+
+  split-multisite-1:
+    name: Split, multisite, worker 1
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: true
+      phpunit-config: tests/phpunit/split-ms-1.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
+
+  split-multisite-2:
+    name: Split, multisite, worker 2
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: true
+      phpunit-config: tests/phpunit/split-ms-2.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
