@@ -2,6 +2,9 @@ name: TESTOPS-377 timing (two-worker split)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - testops-377-split
 
 permissions: {}
 
