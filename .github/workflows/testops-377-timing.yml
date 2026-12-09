@@ -2,6 +2,9 @@ name: TESTOPS-377 timing (serial)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - testops-377-serial
 
 permissions: {}
 
