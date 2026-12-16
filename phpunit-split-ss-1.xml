@@ -884,6 +884,7 @@
 	</logging>
 	<php>
 		<const name="WP_RUN_CORE_TESTS" value="1" />
+	<env name="WP_TESTS_SKIP_REST_API_CLIENT_FIXTURE_WRITE" value="1"/>
 	</php>
 	<filter>
 		<whitelist addUncoveredFilesFromWhitelist="true">

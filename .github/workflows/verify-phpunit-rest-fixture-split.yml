@@ -1,0 +1,32 @@
+name: Verify REST fixture in the single-site PHPUnit split
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - verify/phpunit-rest-fixture-split
+
+permissions: {}
+
+jobs:
+  prepare-gutenberg:
+    name: Prepare Gutenberg build
+    uses: ./.github/workflows/reusable-prepare-gutenberg.yml
+    permissions:
+      contents: read
+
+  split-single-1:
+    name: Split, single-site, worker 1
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: prepare-gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      multisite: false
+      phpunit-config: phpunit-split-ss-1.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.prepare-gutenberg.outputs.gutenberg-sha }}
