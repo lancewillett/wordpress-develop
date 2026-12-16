@@ -1,0 +1,33 @@
+name: Verify PHPUnit report upload after a test failure
+
+on:
+  pull_request:
+    branches:
+      - verify/phpunit-junit-artifacts
+    types:
+      - labeled
+      - unlabeled
+
+permissions: {}
+
+jobs:
+  gutenberg:
+    name: Prepare Gutenberg build
+    uses: ./.github/workflows/reusable-prepare-gutenberg.yml
+    permissions:
+      contents: read
+
+  junit-proof:
+    name: Verify report upload
+    uses: ./.github/workflows/reusable-phpunit-tests-v3.yml
+    needs: gutenberg
+    permissions:
+      contents: read
+    with:
+      os: ubuntu-26.04
+      php: '8.3'
+      db-type: mysql
+      db-version: '8.4'
+      phpunit-config: phpunit-junit-proof.xml
+      gutenberg-artifact: true
+      gutenberg-sha: ${{ needs.gutenberg.outputs.gutenberg-sha }}
